@@ -1,0 +1,40 @@
+# Lance le robot 6 fois par jour (toutes les 4 heures, heure de Paris).
+name: Actualiser les vêtements
+
+on:
+  schedule:
+    # Minute 17 et pas 0 : GitHub est surchargé au début de chaque heure.
+    - cron: '17 1,5,9,13,17,21 * * *'
+      timezone: 'Europe/Paris'
+  workflow_dispatch: # bouton « Run workflow » pour le lancer à la main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualiser
+  cancel-in-progress: false
+
+jobs:
+  actualiser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Récupérer les vêtements des boutiques
+        env:
+          AWIN_PUBLISHER_ID: ${{ secrets.AWIN_PUBLISHER_ID }}
+          AWIN_CLE_CATALOGUES: ${{ secrets.AWIN_CLE_CATALOGUES }}
+        run: node src/actualiser.js
+      - name: Publier le nouveau catalogue
+        run: |
+          git config user.name "robot-allure"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f catalogue.json ] || exit 0
+          git add catalogue.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Catalogue actualisé"
+          git push

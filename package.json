@@ -1,0 +1,11 @@
+{
+  "name": "allure-catalogue",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "actualiser": "node src/actualiser.js",
+    "test": "node --test"
+  }
+}

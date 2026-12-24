@@ -1,0 +1,6 @@
+{
+  "langues": ["French", "fr"],
+  "boutiquesExclues": [],
+  "articlesParCase": 6,
+  "heuresMaxSansNouvelles": 48
+}
